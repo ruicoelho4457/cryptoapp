@@ -92,12 +92,18 @@ svg.i { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-widt
 .lg-row .nm { color: var(--fg); }
 .lg-row .v { font-variant-numeric: tabular-nums; }
 .lg-row .acts { display: none; gap: 2px; }
-.lg-row:hover, .lg-row.open { background: color-mix(in srgb, var(--panel) 85%, transparent); }
-.lg-row:hover .acts, .lg-row.open .acts { display: inline-flex; }
+.lg-row.open { background: color-mix(in srgb, var(--panel) 85%, transparent); }
+.lg-row.open .acts { display: inline-flex; }
+/* passar o rato mostra os botões quando se usa mesmo um rato; no telemóvel um toque abre a linha e ela fica aberta até se tocar fora */
+body.mouse .lg-row:hover { background: color-mix(in srgb, var(--panel) 85%, transparent); }
+body.mouse .lg-row:hover .acts { display: inline-flex; }
 .lg-row.off .nm, .lg-row.off .v { color: var(--dim); }
 .lg-row .acts button { width: 24px; height: 22px; display: grid; place-items: center; border-radius: 3px; color: var(--fg2); }
 .lg-row .acts button:hover { background: var(--hover); color: var(--fg); }
 .lg-row .acts svg.i { width: 18px; height: 18px; }
+.lg-row .sw { width: 26px; height: 22px; display: grid; place-items: center; margin-left: -2px; border: 1px solid var(--line2); border-radius: 4px; color: var(--fg2); background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.lg-row .sw:hover { color: var(--fg); background: var(--hover); }
+.lg-row .sw svg.i { width: 16px; height: 16px; }
 .lg-fold { pointer-events: auto; display: grid; place-items: center; width: 30px; height: 24px; margin-top: 2px; border: 1px solid var(--line2); border-radius: 4px; color: var(--fg2); background: color-mix(in srgb, var(--bg) 70%, transparent); }
 .lg-fold svg.i { width: 18px; height: 18px; transition: transform .15s; }
 .legend.folded .lg-rows { display: none; }
@@ -139,8 +145,17 @@ svg.i { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-widt
 
 /* ---------- painel lateral (lista e sinais) ---------- */
 .side { display: grid; grid-template-columns: minmax(0, 1fr) 46px; min-height: 0; }
-.side-panel { width: 340px; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1.25fr); min-height: 0; border-right: 1px solid var(--line); }
+.side-panel { width: var(--sideW, 340px); position: relative; display: grid; grid-template-rows: minmax(150px, var(--wlFr, 2.1fr)) 6px minmax(96px, 1fr); min-height: 0; border-right: 1px solid var(--line); }
 .side-panel.one { grid-template-rows: minmax(0, 1fr); }
+.side-panel.one .split-h, .side-panel.none .split-h { display: none; }
+/* divisória entre a lista e os sinais, e a borda esquerda do painel: arrastam-se como no TradingView (duplo clique repõe) */
+.split-h { cursor: row-resize; background: #0F121A; position: relative; touch-action: none; }
+.split-h::after { content: ''; position: absolute; left: 50%; top: 2px; width: 32px; height: 2px; margin-left: -16px; border-radius: 1px; background: var(--line); }
+.split-h:hover, .split-h.drag { background: rgba(41, 98, 255, .55); }
+.side-resize { position: absolute; z-index: 6; left: -4px; top: 0; bottom: 0; width: 7px; cursor: col-resize; touch-action: none; }
+.side-resize:hover, .side-resize.drag { background: linear-gradient(90deg, transparent 3px, rgba(41, 98, 255, .8) 3px, rgba(41, 98, 255, .8) 5px, transparent 5px); }
+body.resizing, body.resizing * { user-select: none; }
+body.resizing.row * { cursor: row-resize !important; } body.resizing.col * { cursor: col-resize !important; }
 .side-panel.none { display: none; }
 .strip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; background: var(--bg); }
 .strip .tbtn { width: 38px; height: 38px; padding: 0; color: var(--fg2); }
@@ -300,6 +315,15 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 .menu .mi .star { margin-left: auto; color: var(--dim); width: 22px; height: 22px; display: grid; place-items: center; }
 .menu .mi .star[data-on="1"] { color: #F7C548; }
 .menu .mi .star svg.i { width: 18px; height: 18px; }
+.menu .mi .tfdel { margin-left: auto; color: var(--dim); width: 22px; height: 22px; display: grid; place-items: center; }
+.menu .mi .tfdel + .star { margin-left: 2px; }
+.menu .mi .tfdel svg.i { width: 16px; height: 16px; }
+.menu .tfcust { display: flex; gap: 8px; align-items: center; padding: 6px 14px 4px; }
+.menu .tfcust input.num { width: 74px; background: var(--bg); border: 1px solid var(--line2); border-radius: 4px; padding: 6px 8px; text-align: right; font-size: 15px; min-height: 36px; }
+.menu .tfcust .sel { min-height: 36px; }
+.menu .tfcust .sel { flex: 1; min-width: 0; }
+.menu .tfnote { margin: 2px 14px 10px; font-size: 12px; color: var(--muted); }
+.menu .tfnote.bad { color: var(--down); }
 .menu .mi .star[data-on="1"] svg.i { fill: currentColor; }
 .menu h3 { margin: 6px 14px 2px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
 .menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
@@ -309,12 +333,15 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 /* ---------- telemóvel ---------- */
 .mtb, .mnav { display: none; }
 @media (max-width: 899px) {
+  .plg .lg-row .sw { width: 34px; height: 28px; }
+  .plg .lg-row .sw svg.i { width: 20px; height: 20px; }
   .app { grid-template-rows: minmax(0, 1fr) auto auto; height: 100dvh; }
   .tb, .dbar, .bb, .strip { display: none !important; }
   .main { grid-template-columns: minmax(0, 1fr); }
   .chartcol { border: 0; grid-template-rows: minmax(0, 1fr); }
   .side { display: block; min-height: 0; }
   .side-panel, .side-panel.one, .side-panel.none { width: auto; height: 100%; display: block; border: 0; }
+  .split-h, .side-resize { display: none; }
   .side-panel .pane { height: 100%; }
   .app[data-page="chart"] .side { display: none; }
   .app[data-page="list"] .chartcol, .app[data-page="sig"] .chartcol { display: none; }
@@ -371,7 +398,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
   .app[data-page="list"] #paneMarkets .foot { padding-bottom: 32px; }
 
 }
-@media (min-width: 900px) and (max-width: 1180px) { .side-panel { width: 290px; } .tbtn.txt .lbl { display: none; } }
+@media (min-width: 900px) and (max-width: 1180px) { .side-panel { width: var(--sideW, 290px); } .tbtn.txt .lbl { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -447,6 +474,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
 
     <aside class="side" id="side">
       <div class="side-panel" id="sidePanel">
+        <div class="side-resize" id="sideResize" role="separator" aria-orientation="vertical" aria-label="Largura do painel" title="Arrastar para mudar a largura · duplo clique repõe"></div>
         <section class="pane" id="paneMarkets" aria-label="Lista de observação">
           <div class="wl-top">
             <button class="tbtn" id="wlMenuBtn" type="button" aria-label="Gerir listas" aria-expanded="false" title="Gerir listas"><svg class="i" data-ic="dots"></svg></button>
@@ -469,7 +497,7 @@ dialog::backdrop { background: rgba(0,0,0,.45); }
           <div class="pane-scroll"><div class="wlist" id="wlist"></div>
             <p class="foot">Cotações em tempo real; a variação conta desde as 00:00 UTC, como no TradingView (muda-se para 24 h nas Definições). Toque numa moeda para abrir o gráfico. O lápis serve para ordenar, pôr bandeira ou tirar moedas; «⋯» cria listas e secções; os cabeçalhos ordenam a lista.</p></div>
         </section>
-
+        <div class="split-h" id="sideSplit" role="separator" aria-orientation="horizontal" aria-label="Tamanho da lista e dos sinais" title="Arrastar para mudar o tamanho da lista · duplo clique repõe"></div>
         <section class="pane" id="paneSignals" aria-label="Sinais">
           <div class="pane-h"><div><h2><span class="b">SUPER BUY</span> · <span class="s">SELL</span></h2><div class="sub" id="sigSub">OB/FVG v14.6-R</div></div>
             <div class="ctrl">
@@ -1299,23 +1327,43 @@ const IC = {
 const ic = (n, st) => '<svg class="i" viewBox="0 0 28 28"' + (st ? ' style="' + st + '"' : '') + '>' + IC[n] + '</svg>';
 for (const el of $$('svg[data-ic]')) { el.setAttribute('viewBox', '0 0 28 28'); el.innerHTML = IC[el.dataset.ic]; }
 
-// ---------- timeframes (os mesmos da Binance; rótulos como no TradingView em português) ----------
+// ---------- timeframes (os da Binance + os que no TradingView são pagos: segundos e intervalos à medida) ----------
 const M = 60000, H = 3600000;
-const TF = {
-  '1m': { ms: M, label: '1m', g: 'Minutos', tv: '1' }, '3m': { ms: 3 * M, label: '3m', g: 'Minutos', tv: '3' }, '5m': { ms: 5 * M, label: '5m', g: 'Minutos', tv: '5' },
-  '15m': { ms: 15 * M, label: '15m', g: 'Minutos', tv: '15' }, '30m': { ms: 30 * M, label: '30m', g: 'Minutos', tv: '30' },
-  '1h': { ms: H, label: '1h', g: 'Horas', tv: '60' }, '2h': { ms: 2 * H, label: '2h', g: 'Horas', tv: '120' }, '4h': { ms: 4 * H, label: '4h', g: 'Horas', tv: '240' },
-  '6h': { ms: 6 * H, label: '6h', g: 'Horas', tv: '360' }, '8h': { ms: 8 * H, label: '8h', g: 'Horas', tv: '480' }, '12h': { ms: 12 * H, label: '12h', g: 'Horas', tv: '720' },
-  '1d': { ms: DAY, label: '1D', g: 'Dias', tv: 'D' }, '3d': { ms: 3 * DAY, label: '3D', g: 'Dias', tv: '3D' },
-  '1w': { ms: WEEK, label: '1S', g: 'Semanas', tv: 'W' }, '1M': { ms: MONTH, label: '1M', g: 'Meses', tv: 'M' },
-};
+const UMS = { s: 1000, m: M, h: H, d: DAY, w: WEEK, M: MONTH };
+const ULBL = { s: 's', m: 'm', h: 'h', d: 'D', w: 'S', M: 'M' };
+const UG = { s: 'Segundos', m: 'Minutos', h: 'Horas', d: 'Dias', w: 'Semanas', M: 'Meses' };
+const UORD = ['s', 'm', 'h', 'd', 'w', 'M'];
+const tvIv = (n, u) => (u === 's' ? n + 'S' : u === 'm' ? String(n) : u === 'h' ? String(n * 60) : (n === 1 ? '' : n) + ({ d: 'D', w: 'W', M: 'M' })[u]);
+const tfDef = (n, u, prem) => ({ ms: n * UMS[u], n, u, label: n + ULBL[u], g: UG[u], tv: tvIv(n, u), prem: !!prem });
+const TF = {};
+// prem = no TradingView só nos planos pagos (segundos no Premium; os outros são intervalos à medida)
+for (const [k, prem] of [['1s', 1], ['5s', 1], ['10s', 1], ['15s', 1], ['30s', 1], ['45s', 1], ['1m'], ['2m', 1], ['3m'], ['5m'], ['10m', 1], ['15m'], ['30m'], ['45m', 1],
+  ['1h'], ['2h'], ['3h', 1], ['4h'], ['6h'], ['8h'], ['12h'], ['1d'], ['2d', 1], ['3d'], ['1w'], ['2w', 1], ['1M'], ['3M', 1], ['6M', 1], ['12M', 1]]) TF[k] = tfDef(parseInt(k, 10), k.replace(/[0-9]/g, ''), prem);
 const TF_BY_MS = {}; for (const k in TF) TF_BY_MS[TF[k].ms] = k;
 const tfMs = () => TF[S.tf].ms;
+const TF_MAX = { s: 59, m: 1439, h: 23, d: 365, w: 52, M: 12 };
+// intervalo personalizado (ex.: 7m, 90m, 5h, 4D): fica guardado e aparece na lista
+function addTf(n, u) {
+  n = Math.round(+n);
+  if (!UMS[u] || !(n >= 1 && n <= TF_MAX[u])) return null;
+  const ms = n * UMS[u], same = Object.keys(TF).find((k) => TF[k].ms === ms && (TF[k].u === 'M') === (u === 'M'));
+  if (same) return same;
+  const k = n + u; TF[k] = tfDef(n, u, true); TF[k].custom = true;
+  return k;
+}
+const MON0 = 4 * DAY;   // segunda-feira, 5 jan. 1970: as semanas começam à segunda, como na Binance
+// início da vela que contém t (segundos/minutos/horas/dias contados desde 1970 em UTC; semanas à segunda; meses no dia 1)
+function tfStart(t, tf) {
+  const T = TF[tf || S.tf];
+  if (T.u === 'M') { const d = new Date(t), mi = d.getUTCFullYear() * 12 + d.getUTCMonth(), s0 = mi - (mi % T.n); return Date.UTC(Math.floor(s0 / 12), s0 % 12, 1); }
+  if (T.u === 'w') { const P = T.ms; return t - ((((t - MON0) % P) + P) % P); }
+  return t - (t % T.ms);
+}
 // fim da vela (o mês tem duração variável)
 function barEnd(t, tf) {
-  tf = tf || S.tf;
-  if (tf === '1M') { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1); }
-  return t + TF[tf].ms;
+  const T = TF[tf || S.tf];
+  if (T.u === 'M') { const d = new Date(t); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + T.n, 1); }
+  return t + T.ms;
 }
 
 // ---------- estado guardado ----------
@@ -1328,7 +1376,7 @@ const S = Object.assign({
   ex: 'binance', market: 'spot', sym: 'BTCUSDT', tf: '4h', minQ: 50, veto: false, alerts: false,
   lists: null, cur: 0, sort: null, flagged: [],
   favTf: ['15m', '1h', '4h', '1d', '1w'], ctype: 'candles', candle: 'mine', grid: true, cdown: true,
-  ob: { boxes: true, cloud: true, regime: true, arrows: true, cloudMax: 15, minor: true, marks: true, labels: true, lines: true, panel: true, key: true, panelM: false, keyM: false, warn: true, mitGray: true, simple: false }, ssMode: 'struct', chg: 'day', tz: 'UTC', hist: 5000, ind: {}, hide: {}, studies: null, pool: null,
+  ob: { boxes: true, cloud: true, regime: true, arrows: true, cloudMax: 15, minor: true, marks: true, labels: true, lines: true, axis: true, panel: true, key: true, panelM: false, keyM: false, warn: true, mitGray: true, simple: false }, ssMode: 'struct', chg: 'day', tz: 'UTC', hist: 5000, ind: {}, hide: {}, studies: null, pool: null,
   scale: { log: false, pct: false }, magnet: false, drawHidden: false, side: { list: true, sig: true }, lgFold: false,
 }, store.get('tu.cfg') || {});
 // indicadores: cada um é uma instância { u, id, p (parâmetros), h (escondido) }; a versão anterior guardava interruptores fixos
@@ -1342,10 +1390,11 @@ if (!Array.isArray(S.studies)) {
 }
 S.ind = Object.assign({}, DEF_IND, { vol: (S.ind || {}).vol !== false, obfvg: (S.ind || {}).obfvg !== false });
 delete S.paneOrder;
-S.ob = Object.assign({ boxes: true, cloud: true, regime: true, arrows: true, cloudMax: 15, minor: true, marks: true, labels: true, lines: true, panel: true, key: true, panelM: false, keyM: false, warn: true, mitGray: true, simple: false }, S.ob || {});
+S.ob = Object.assign({ boxes: true, cloud: true, regime: true, arrows: true, cloudMax: 15, minor: true, marks: true, labels: true, lines: true, axis: true, panel: true, key: true, panelM: false, keyM: false, warn: true, mitGray: true, simple: false }, S.ob || {});
 if (!S.ob.cloudMaxSet) { S.ob.cloudMax = 15; S.ob.cloudMaxSet = true; }
 if (S.zones === false) S.ob.boxes = false;
 delete S.zones;
+S.customTf = (Array.isArray(S.customTf) ? S.customTf : []).filter((k) => { const m = /^(\d+)([smhdwM])$/.exec(k); return m && addTf(+m[1], m[2]) === k; });
 if (!TF[S.tf]) S.tf = '4h';
 S.favTf = (S.favTf || []).filter((k) => TF[k]);
 if (!['spot', 'fut'].includes(S.market) && !(S.ex === 'dex' && /~/.test(S.market))) { S.market = 'spot'; if (S.ex === 'dex') { S.ex = 'binance'; S.sym = 'BTCUSDT'; } }
@@ -1384,7 +1433,7 @@ const fmtPct = (x, d = 2) => (isFinite(x) ? (x >= 0 ? '+' : '') + fmtN(x, d) + '
 const fmtSigned = (x, d) => (isFinite(x) ? (x >= 0 ? '+' : '') + fmtN(x, d) : '—');
 const fmtVol = (v) => { const a = Math.abs(v); return a >= 1e9 ? fmtN(v / 1e9, 2) + ' B' : a >= 1e6 ? fmtN(v / 1e6, 2) + ' M' : a >= 1e3 ? fmtN(v / 1e3, 2) + ' K' : fmtN(v, a < 10 ? 2 : 0); };
 const pad = (n) => String(n).padStart(2, '0');
-const dayTf = () => ['1d', '3d', '1w', '1M'].includes(S.tf);
+const dayTf = () => TF[S.tf].ms >= DAY;
 // fuso horário (como em TradingView › Definições › Escala › Fuso horário): UTC (o da bolsa), Lisboa ou o do aparelho
 const TZN = { UTC: 'UTC', 'Europe/Lisbon': 'Lisboa', local: 'Hora do aparelho' };
 let tzF = null, tzK = null;
@@ -1466,11 +1515,12 @@ async function getJSON(hosts, path, exName) {
   }
   throw last || new Error('sem resposta');
 }
-const ALL_TF = Object.fromEntries(Object.keys(TF).map((k) => [k, k]));
+// intervalos nativos da Binance (o de 1 segundo só existe no spot)
+const BIN_F = Object.fromEntries(['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h', '6h', '8h', '12h', '1d', '3d', '1w', '1M'].map((k) => [k, k])), BIN_S = Object.assign({ '1s': '1s' }, BIN_F);
 const toBarB = (k) => { const v = +k[5]; return { t: +k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4], v, d: 2 * +k[9] - v }; };
 const AD = {
   binance: {
-    markets: ['spot', 'fut'], iv: () => ALL_TF, max: () => 1000,
+    markets: ['spot', 'fut'], iv: (market) => (market === 'fut' ? BIN_F : BIN_S), max: () => 1000,
     async kl(market, sym, tf, n, end) {
       const raw = await getJSON(HOSTS['binance:' + market], (market === 'fut' ? '/fapi/v1/klines' : '/api/v3/klines') + '?symbol=' + sym + '&interval=' + tf + '&limit=' + n + (end ? '&endTime=' + end : ''), 'binance');
       return raw.map(toBarB);
@@ -1666,9 +1716,9 @@ async function dexSearch(q) {
 const FALLBACK = ['bybit', 'okx', 'gate', 'mexc', 'bitget', 'kucoin', 'coinex'];
 // timeframes que uma exchange não tem saem de um mais curto, agrupado aqui (as semanas começam à segunda, os meses no dia 1, como na Binance)
 const AGG = { '3m': ['1m'], '30m': ['15m', '5m'], '2h': ['1h'], '6h': ['1h'], '8h': ['4h', '1h'], '12h': ['4h', '1h'], '3d': ['1d'], '1w': ['1d'], '1M': ['1d'] };
-async function pages(A, market, sym, tf, want, end) {
+async function pages(A, market, sym, tf, want, end, maxP) {
   let out = [], e = end;
-  for (let p = 0; p < (A.maxPages || 8) && out.length < want; p++) {
+  for (let p = 0; p < (maxP || A.maxPages || 8) && out.length < want; p++) {
     const n = Math.min(A.max(e), want - out.length);
     const chunk = await A.kl(market, sym, tf, n, e);
     const add = out.length ? chunk.filter((b) => b.t < out[0].t) : chunk;
@@ -1684,13 +1734,34 @@ async function klinesX(ex, market, sym, tf, want, end) {
   if (ex !== 'dex' && !A.markets.includes(market)) throw badSym('mercado indisponível');
   const ivs = A.iv(market);
   if (ivs[tf]) return pages(A, market, sym, tf, want, end);
-  const base = (AGG[tf] || []).find((b) => ivs[b]);
+  const base = tfBases(tf).find((b) => ivs[b]);
   if (!base) throw Object.assign(new Error('timeframe indisponível nesta exchange'), { noTf: true });
-  const ratio = Math.ceil(TF[tf].ms / TF[base].ms);
-  const raw = await pages(A, market, sym, base, Math.min(want * ratio + ratio, 6000), end);
-  const agg = V14R.aggregate(raw.map((b) => ({ t: b.t, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v })), TF[tf].ms);
+  const ratio = Math.ceil(TF[tf].ms / TF[base].ms), cap = TF[base].ms < M ? 15000 : 6000, n = Math.min(want * ratio + ratio, cap);
+  const raw = await pages(A, market, sym, base, n, end, Math.ceil(n / Math.max(100, A.max(end))) + 1);
+  const agg = aggTf(raw, tf);
   if (agg.length && raw.length && agg[0].t !== raw[0].t) agg.shift();   // a primeira vela agrupada pode estar incompleta
-  return agg.slice(-want);
+  const out = agg.slice(-want);
+  out.raw = raw; out.base = base;   // as velas de base da última vela servem o tempo real
+  return out;
+}
+// de que intervalos mais curtos se pode montar um timeframe (do maior para o menor)
+const BASES = { s: ['1s'], m: ['30m', '15m', '5m', '3m', '1m'], h: ['12h', '8h', '6h', '4h', '2h', '1h', '30m', '15m', '5m', '1m'], d: ['1d'], w: ['1w', '1d'], M: ['1M', '1d'] };
+function tfBases(tf) {
+  if (AGG[tf]) return AGG[tf];
+  const T = TF[tf]; if (!T) return [];
+  return (BASES[T.u] || []).filter((b) => b !== tf && TF[b] && TF[b].ms < T.ms && (T.u === 'w' || T.u === 'M' || T.ms % TF[b].ms === 0));
+}
+// agrupa velas mais curtas no timeframe tf (mantém o volume do comprador agressor quando existe)
+function aggTf(raw, tf) {
+  const out = [];
+  for (const b of raw) {
+    const ps = tfStart(b.t, tf), last = out[out.length - 1], hasD = b.d !== undefined && isFinite(b.d);
+    if (last && last.t === ps) {
+      last.h = Math.max(last.h, b.h); last.l = Math.min(last.l, b.l); last.c = b.c; last.v += b.v;
+      if (hasD && last.d !== undefined) last.d += b.d; else delete last.d;
+    } else { const nb = { t: ps, o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }; if (hasD) nb.d = b.d; out.push(nb); }
+  }
+  return out;
 }
 
 // ---------- tamanho do tick (casas decimais exatas, como o TradingView mostra) ----------
@@ -1817,7 +1888,7 @@ function crossTime(time) {
   const t = time * 1000;
   if (dayTf()) { const d = new Date(t); return DIA[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MES[d.getUTCMonth()] + " '" + String(d.getUTCFullYear()).slice(2); }
   const p = tzp(t), wd = new Date(Date.UTC(p.y, p.mo - 1, p.d)).getUTCDay();
-  return DIA[wd] + ' ' + p.d + ' ' + MES[p.mo - 1] + " '" + String(p.y).slice(2) + '   ' + pad(p.h) + ':' + pad(p.mi);
+  return DIA[wd] + ' ' + p.d + ' ' + MES[p.mo - 1] + " '" + String(p.y).slice(2) + '   ' + pad(p.h) + ':' + pad(p.mi) + (TF[S.tf].ms < M ? ':' + pad(p.s) : '');
 }
 function tickMark(time, type) {
   const t = time * 1000;
@@ -1839,7 +1910,7 @@ const sec = (t) => Math.floor(t / 1000);
 
 function applyLook() {
   const p = pal();
-  chart.applyOptions({ grid: { vertLines: { visible: S.grid }, horzLines: { visible: S.grid } }, timeScale: { timeVisible: !dayTf() } });
+  chart.applyOptions({ grid: { vertLines: { visible: S.grid }, horzLines: { visible: S.grid } }, timeScale: { timeVisible: !dayTf(), secondsVisible: TF[S.tf].ms < M } });
   const clear = 'rgba(0,0,0,0)';
   const t = S.ctype;
   if (ALT_T.includes(t)) {
@@ -2171,6 +2242,7 @@ def('vpvr', 'tr', 'Perfil de volume (intervalo visível)', 'VPVR', { inputs: { r
 const lv = (...a) => a;
 def('rsi', 'osc', 'Índice de força relativa', 'RSI', { inputs: { len: 14, ...SRC }, outs: [ln('v', '#7E57C2')], levels: lv(70, 50, 30), band: [30, 70, 'rgba(126,87,194,.08)'], calc: (B, p) => ({ v: rsiA(srcOf(B, p.src), p.len) }) });
 def('stoch', 'osc', 'Estocástico', 'Stoch', { inputs: { len: 14, k: 1, d: 3 }, outs: [ln('k', '#2962FF'), ln('d', '#FF6D00')], levels: lv(80, 50, 20), band: [20, 80, 'rgba(33,150,243,.08)'], calc: (B, p) => { const k = sma(stochA(B.c, B.h, B.l, p.len), p.k); return { k, d: sma(k, p.d) }; } });
+def('sstoch', 'osc', 'Estocástico lento (Slow Stoch)', 'Slow Stoch', { inputs: { len: 14, k: 3, d: 3 }, outs: [ln('k', '#2962FF'), ln('d', '#FF6D00')], levels: lv(80, 50, 20), band: [20, 80, 'rgba(33,150,243,.08)'], calc: (B, p) => { const k = sma(stochA(B.c, B.h, B.l, p.len), p.k); return { k, d: sma(k, p.d) }; } });
 def('srsi', 'osc', 'RSI estocástico', 'Stoch RSI', { inputs: { k: 3, d: 3, rsiLen: 14, stLen: 14 }, outs: [ln('k', '#2962FF'), ln('d', '#FF6D00')], levels: lv(80, 50, 20), band: [20, 80, 'rgba(33,150,243,.08)'], calc: (B, p) => { const r = rsiA(B.c, p.rsiLen), k = sma(stochA(r, r, r, p.stLen), p.k); return { k, d: sma(k, p.d) }; } });
 def('macd', 'osc', 'MACD', 'MACD', { inputs: { fast: 12, slow: 26, sig: 9 }, fmt: 'px', outs: [hs('h', (a, i) => (a[i] >= 0 ? (!(a[i] < a[i - 1]) ? '#26A69A' : '#B2DFDB') : (a[i] > a[i - 1] ? '#FFCDD2' : '#FF5252'))), ln('m', '#2962FF'), ln('s', '#FF6D00')], levels: lv(0), calc: (B, p) => {
   const f = ema(B.c, p.fast), s = ema(B.c, p.slow), m = f.map((x, i) => (i >= p.slow - 1 ? x - s[i] : NaN)), sg = ema(m, p.sig).map((x, i) => (i >= p.slow + p.sig - 2 ? x : NaN));
@@ -2337,6 +2409,7 @@ def('tlsr', 'der', 'Rácio long/short dos top traders (posições)', 'Top L/S ·
 def('tbsr', 'der', 'Rácio taker compra/venda', 'Taker B/S · Binance', { inputs: {}, dec: 3, outs: [ln('v', '#00BCD4', 2)], levels: lv(1), avail: () => S.ex === 'binance', calc: () => ({ v: dervArr('tbsr') }) });
 const CATS = [['ma', 'Médias móveis'], ['tr', 'Tendência e canais'], ['osc', 'Osciladores'], ['vlt', 'Volatilidade'], ['vol', 'Volume'], ['der', 'Derivados (Binance)']];
 const DESC = {
+  sstoch: 'O estocástico «lento»: %K suavizado com média de 3 e %D = média de 3 do %K. Menos ruído que o rápido.',
   funding: 'Perpétuo USDT da Binance; na vela em formação, a taxa prevista. Só em moedas da Binance.', oi: 'Perpétuo USDT da Binance, em dólares (a Binance guarda 30 dias). Só em moedas da Binance.',
   cvd: 'Comprador agressor − vendedor agressor, acumulado. Fora da Binance o delta é estimado (geométrico).', netvol: 'Comprador agressor − vendedor agressor em cada vela.',
   vpvr: 'Volume por nível de preço nas velas visíveis, com POC e área de valor (70%).',
@@ -2580,10 +2653,32 @@ function addStudy(id) {
   if ('cor' in d.inputs) p.cor = MAC[S.studies.filter((x) => DEF[x.id] && DEF[x.id].cat === 'ma').length % MAC.length];
   S.studies.push({ u: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), id, p, h: false });
   save(); studiesChanged();
+  studyExtra(d);
+}
+function studyExtra(d) {
   if (d.avail && !d.avail()) toast(d.name + ': só em moedas da Binance; fica guardado para quando abrir uma', '', 4000);
-  if (id === 'funding') loadFunding(seq);
-  if (id === 'oi') loadOI(seq);
-  if (DERV[id]) loadDerv(seq);
+  if (d.id === 'funding') loadFunding(seq);
+  if (d.id === 'oi') loadOI(seq);
+  if (DERV[d.id]) loadDerv(seq);
+}
+// trocar o indicador de um painel (ex.: taxa de financiamento → RSI) sem mudar o lugar do painel
+const SWAPQ = ['funding', 'rsi', 'sstoch', 'stoch', 'srsi', 'macd', 'oi', 'cvd', 'netvol', 'lsr'];
+function swapMenuHtml(cur) {
+  const it = (id) => { const d = DEF[id]; return '<button class="mi" type="button" data-v="' + id + '" aria-pressed="' + (id === cur) + '">' + esc(d.name) + (d.avail && !d.avail() ? '<span class="dim" style="margin-left:auto">só Binance</span>' : '') + '</button>'; };
+  let h = '<h3>Trocar «' + esc(DEF[cur] ? DEF[cur].name : '') + '» por</h3>' + SWAPQ.filter((id) => DEF[id]).map(it).join('');
+  for (const [c, n] of CATS) { const ids = Object.values(DEF).filter((d) => d.pane && d.cat === c && !SWAPQ.includes(d.id)).map((d) => d.id); if (ids.length) h += '<hr><h3>' + n + '</h3>' + ids.map(it).join(''); }
+  return h;
+}
+function openSwap(u, anchor) {
+  const cfg = S.studies.find((x) => x.u === u); if (!cfg) return;
+  showMenu(anchor, swapMenuHtml(cfg.id), (b) => { hideMenu(); swapStudy(u, b.dataset.v); });
+}
+function swapStudy(u, id) {
+  const i = S.studies.findIndex((x) => x.u === u), d = DEF[id];
+  if (i < 0 || !d || S.studies[i].id === id) return;
+  S.studies[i] = { u: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), id, p: {}, h: false };
+  if (typeof legOpen !== 'undefined') legOpen = null;
+  save(); studiesChanged(); studyExtra(d);
 }
 function removeStudy(u) { S.studies = S.studies.filter((x) => x.u !== u); save(); studiesChanged(); }
 function studiesChanged() { rebuildStudies(); setPrecision(); indAll(); redrawLayer(); legend(hoverIdx >= 0 ? hoverIdx : bars.length - 1); drawMarks(); requestAnimationFrame(() => placePanel()); }
@@ -2672,7 +2767,7 @@ async function loadDerv(my) {
   const sym = derivSym(), ids = Object.keys(DERV).filter((id) => hasStudy(id));
   for (const id of Object.keys(DERV)) if (!ids.includes(id)) delete DV[id];
   if (!sym || !ids.length) return;
-  const per = OI_P[S.tf] || (TF[S.tf].ms < 5 * M ? '5m' : S.tf === '8h' ? '4h' : '1d');
+  const per = oiPer();
   await Promise.all(ids.map(async (id) => {
     DV[id] = { rows: (DV[id] && DV[id].rows) || [], msg: DV[id] && DV[id].rows.length ? '' : 'a carregar…' };
     try {
@@ -2685,11 +2780,13 @@ async function loadDerv(my) {
 }
 setInterval(() => { if (document.visibilityState === 'visible' && bars.length && Object.keys(DERV).some((id) => hasStudy(id))) loadDerv(seq); }, 300000);
 const OI_P = { '5m': '5m', '15m': '15m', '30m': '30m', '1h': '1h', '2h': '2h', '4h': '4h', '6h': '6h', '12h': '12h', '1d': '1d' };
+// o período do open interest da Binance mais próximo do timeframe, sem passar dele (mínimo 5m)
+const oiPer = () => OI_P[S.tf] || Object.keys(OI_P).filter((k) => TF[k].ms <= tfMs()).pop() || '5m';
 async function loadOI(my) {
   F.oi = []; F.oiNow = NaN; F.oiMsg = '';
   const sym = derivSym();
   if (!hasStudy('oi') || !sym) return;
-  const per = OI_P[S.tf] || (TF[S.tf].ms < 5 * M ? '5m' : S.tf === '8h' ? '4h' : '1d');
+  const per = oiPer();
   F.oiMsg = 'a carregar…'; renderPaneLegends();
   try {
     const r = await getJSON(HOSTS['binance:fut'], '/futures/data/openInterestHist?symbol=' + sym + '&period=' + per + '&limit=500', 'binance');
@@ -2736,11 +2833,12 @@ const actsHtml = (key, canSet, hidden) => '<span class="acts">' +
   '<button type="button" data-act="eye" ' + key + ' aria-label="Mostrar/esconder">' + ic(hidden ? 'eyeoff' : 'eye') + '</button>' +
   (canSet ? '<button type="button" data-act="set" ' + key + ' aria-label="Definições">' + ic('gear') + '</button>' : '') +
   '<button type="button" data-act="rm" ' + key + ' aria-label="Remover">' + ic('close') + '</button></span>';
-const studyRow = (st, i) => '<span class="lg-row' + (st.cfg.h ? ' off' : '') + '" data-u="' + st.cfg.u + '"><span class="nm">' + esc(studyName(st)) + '</span> <span class="v">' + studyVals(st, i) + '</span>' + actsHtml('data-u="' + st.cfg.u + '"', Object.keys(st.d.inputs).length > 0, st.cfg.h) + '</span>';
+const studyRow = (st, i, pane) => '<span class="lg-row' + (st.cfg.h ? ' off' : '') + '" data-u="' + st.cfg.u + '"><span class="nm">' + esc(studyName(st)) + '</span>' + (pane ? '<button type="button" class="sw" data-act="swap" data-u="' + st.cfg.u + '" aria-label="Trocar o indicador deste painel" title="Trocar o indicador deste painel">' + ic('chev') + '</button>' : '') + ' <span class="v">' + studyVals(st, i) + '</span>' + actsHtml('data-u="' + st.cfg.u + '"', Object.keys(st.d.inputs).length > 0, st.cfg.h) + '</span>';
 const mainStudyRows = (i) => STU.filter((st) => !st.d.pane).map((st) => studyRow(st, i));
 function renderPaneLegends() {
   const i = hoverIdx >= 0 ? hoverIdx : bars.length - 1;
-  $('#plegs').innerHTML = STU.filter((st) => st.d.pane && st.s.length).map((st) => '<div class="plg" data-u="' + st.cfg.u + '">' + studyRow(st, i) + '</div>').join('');
+  $('#plegs').innerHTML = STU.filter((st) => st.d.pane && st.s.length).map((st) => '<div class="plg" data-u="' + st.cfg.u + '">' + studyRow(st, i, true) + '</div>').join('');
+  if (typeof markLegOpen === 'function') markLegOpen();
   placePaneLegends();
 }
 function paneLegendVals(i) { for (const el of $$('#plegs .plg')) { const st = STU.find((x) => x.cfg.u === el.dataset.u), v = $('.v', el); if (st && v) v.innerHTML = studyVals(st, i); } }
@@ -2763,6 +2861,7 @@ setInterval(() => { placePaneLegends(); if (typeof placePanel === 'function') pl
 // e as caixas OB/FVG. OB: verde = alta, vermelho = baixa. FVG: azul (alta e baixa); FVG+ rompe estrutura.
 // Bordas contínuas. Uma zona já tocada (mitigada) deixa de crescer e fica cinzenta (como «Custom Color Mitigated» do Pine).
 // ═══════════════════════════════════════════════════════════════════════════
+const DBG = !!store.get('tu.debug');   // só para os testes automáticos
 const GRN = '0,200,83', RED = '255,59,48', BLU = '33,150,243', GRY = '120,123,134';
 const ZC = { ob: { fill: 0.17, line: 0.6, dash: [] }, fvg: { fill: 0.13, line: 0.6, dash: [] }, mit: { fill: 0.12, line: 0.45, dash: [] } };
 const ZFONT = '600 10px ' + TVFONT;
@@ -2798,14 +2897,29 @@ function drawLayer(ctx, size) {
     }
   }
   if (!S.ob.boxes) return;
-  // viva = continua a crescer até à última vela fechada (right = n.º de velas); mitigada = parou antes
-  const z = res.zones, boxes = [], mit = (b) => S.ob.mitGray !== false && b.right < res.bars;
-  const add = (b, rgb, st, txt) => boxes.push(mit(b) ? [b, GRY, ZC.mit, txt] : [b, rgb, st, txt]);
+  // viva = continua a crescer até à última vela fechada (right = n.º de velas); mitigada = parou antes.
+  // Assim que a vela AINDA ABERTA toca a zona (mínimo ≤ topo e máximo ≥ base), a zona fica logo cinzenta e pára nessa vela,
+  // sem esperar pelo fecho (como o Pine faz em tempo real). Os sinais continuam a usar só velas fechadas.
+  const z = res.zones, boxes = [], N = res.bars, LB = bars.length - 1;
+  // toque = a vela entra na zona ou encosta à borda (inclusive). O motor do Pine só conta quando a vela CRUZA uma borda;
+  // aqui, para o desenho, também conta encostar ou ficar lá dentro. Guarda-se o resultado das velas fechadas em cada caixa.
+  const touchFrom = (b, a, z) => { for (let i = a; i <= z; i++) if (bars[i].l <= b.top && bars[i].h >= b.bot) return i; return -1; };
+  const liveTouch = (b) => {
+    if (b.right < N) return -1;
+    if (b._vtN !== N) { b._vtN = N; b._vt = touchFrom(b, b.left + 3, N - 1); }
+    return b._vt >= 0 ? b._vt : touchFrom(b, Math.max(N, b.left + 3), LB);
+  };
+  const add = (b, rgb, st, txt) => {
+    const lt = liveTouch(b), gray = S.ob.mitGray !== false && (b.right < N || lt >= 0);
+    const bb = lt >= 0 ? Object.assign({}, b, { right: lt }) : b;
+    boxes.push(gray ? [bb, GRY, ZC.mit, txt] : [bb, rgb, st, txt]);
+  };
   for (const b of z.bullOB) add(b, GRN, ZC.ob, 'OB');
   for (const b of z.bearOB) add(b, RED, ZC.ob, 'OB');
   for (const b of z.bullFVG) add(b, BLU, ZC.fvg, b.sb ? 'FVG+' : 'FVG');
   for (const b of z.bearFVG) add(b, BLU, ZC.fvg, b.sb ? 'FVG+' : 'FVG');
   boxes.sort((p, q) => (p[1] === GRY ? 0 : 1) - (q[1] === GRY ? 0 : 1));   // as vivas por cima das cinzentas
+  if (DBG) window.__tuBoxes = boxes.map(([b, rgb, st, txt]) => ({ txt, top: b.top, bot: b.bot, right: b.right, n: N, gray: rgb === GRY }));
   const labels = [];
   ctx.lineWidth = 1;
   for (const [b, rgb, st, txt] of boxes) {
@@ -3473,8 +3587,32 @@ function legend(i) {
   if (S.ind.obfvg) row('obfvg', 'OB/FVG v14.6-R', i >= 20 ? val(emaVals[21][i], C.e21) + ' ' + val(emaVals[72][i], C.e72) : '', true);
   rows.push(...mainStudyRows(i));
   el.classList.toggle('folded', !!S.lgFold);
-  el.innerHTML = title + ohlc + (rows.length ? '<div class="lg-rows">' + rows.join('') + '</div><button class="lg-fold" type="button" aria-label="Mostrar/esconder indicadores">' + ic('chev', 'transform:rotate(180deg)') + '</button>' : '');
+  setLegendHtml(el, title + ohlc + (rows.length ? '<div class="lg-rows">' + rows.join('') + '</div><button class="lg-fold" type="button" aria-label="Mostrar/esconder indicadores">' + ic('chev', 'transform:rotate(180deg)') + '</button>' : ''));
 }
+// A legenda muda várias vezes por segundo com o preço ao vivo. Se a estrutura (linhas, nomes, estado) não mudou,
+// só se trocam os valores: os botões ⚙ / 👁 / ✕ ficam no mesmo sítio e o clique não se perde a meio de uma atualização.
+const lgTmp = document.createElement('div');
+const lgSig = (root) => [...root.querySelectorAll('.lg-title b, .lg-title .tfx, .lg-row')].map((e) => (e.dataset.id || e.dataset.u || '') + '|' + e.className.replace(/\s*\bopen\b/, '') + '|' + (e.classList.contains('lg-row') ? $('.nm', e).textContent + $('.acts', e).innerHTML : e.textContent)).join('¦') + '¦' + root.querySelectorAll('.lg-ohlc > *').length;
+function setLegendHtml(el, html) {
+  lgTmp.innerHTML = html;
+  if (el.firstChild && lgSig(lgTmp) === lgSig(el)) {
+    const dot = $('.dot-live', el), nd = $('.dot-live', lgTmp); if (dot && nd) dot.dataset.s = nd.dataset.s;
+    const o = $('.lg-ohlc', el), no = $('.lg-ohlc', lgTmp); if (o && no && o.innerHTML !== no.innerHTML) o.innerHTML = no.innerHTML;
+    const vs = el.querySelectorAll('.lg-row .v'), nv = lgTmp.querySelectorAll('.lg-row .v');
+    vs.forEach((v, k) => { if (nv[k] && v.innerHTML !== nv[k].innerHTML) v.innerHTML = nv[k].innerHTML; });
+    return;
+  }
+  el.innerHTML = html; markLegOpen();
+}
+// linha aberta (botões visíveis) por toque ou clique: fica aberta até se tocar fora dela
+let legOpen = null;
+const legKeyOf = (r) => (r.dataset.id ? 'id:' + r.dataset.id : r.dataset.u ? 'u:' + r.dataset.u : '');
+function markLegOpen() { for (const r of $$('.lg-row')) r.classList.toggle('open', !!legOpen && legKeyOf(r) === legOpen); }
+document.addEventListener('pointerdown', (e) => {
+  if (e.pointerType && e.pointerType !== 'mouse') document.body.classList.remove('mouse');
+  if (legOpen && !e.target.closest('.lg-row')) { legOpen = null; markLegOpen(); }
+}, true);
+document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !document.body.classList.contains('mouse')) document.body.classList.add('mouse'); }, { passive: true });
 const idxOfTime = (t) => { let lo = 0, hi = bars.length - 1; while (lo <= hi) { const m = (lo + hi) >> 1; if (bars[m].t === t) return m; if (bars[m].t < t) lo = m + 1; else hi = m - 1; } return -1; };
 chart.subscribeCrosshairMove((p) => {
   if (!p || p.time === undefined || !p.point) { hovering = false; hoverIdx = -1; legend(bars.length - 1); paneLegendVals(bars.length - 1); return; }
@@ -3486,6 +3624,8 @@ wrapEl.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]');
   if (a) {
     const id = a.dataset.id, u = a.dataset.u, act = a.dataset.act;
+    if (act === 'eye') { legOpen = id ? 'id:' + id : 'u:' + u; }   // a linha fica aberta para se poder voltar a carregar no olho
+    if (act === 'swap') { openSwap(u, a); return; }
     if (u) { if (act === 'eye') toggleStudy(u); if (act === 'rm') removeStudy(u); if (act === 'set') openStudy(u); return; }
     if (act === 'eye') { S.hide[id] = !S.hide[id]; save(); visApply(); redrawLayer(); drawMarks(); legend(hoverIdx >= 0 ? hoverIdx : bars.length - 1); }
     if (act === 'rm') setMain(id, false);
@@ -3494,7 +3634,7 @@ wrapEl.addEventListener('click', (e) => {
   }
   if (e.target.closest('.lg-fold')) { S.lgFold = !S.lgFold; save(); legend(hoverIdx >= 0 ? hoverIdx : bars.length - 1); return; }
   const r = e.target.closest('.lg-row');
-  if (r) { const was = r.classList.contains('open'); for (const x of $$('.lg-row.open')) x.classList.remove('open'); if (!was) r.classList.add('open'); }
+  if (r) { const k = legKeyOf(r); legOpen = legOpen === k ? null : k; markLegOpen(); }
 });
 
 // ---------- sinais ----------
@@ -3556,7 +3696,7 @@ function drawMarks() {
   for (const pl of plines) candle.removePriceLine(pl);
   plines = [];
   const ls = S.ob.lines ? lastSigForLines() : sel;   // as etiquetas da escala acompanham as linhas desenhadas
-  if (ls && obOn()) {
+  if (ls && obOn() && S.ob.axis !== false) {   // etiquetas Entrada / SL / TP na escala de preços (podem desligar-se à parte)
     const sel = ls, pct = (x) => (x - sel.price) / sel.price * 100;
     // só as etiquetas na escala: as linhas desenham-se como no Pine (40 velas a partir do sinal)
     const en = sel.ref ? sel.ref.e : sel.price, sl = sel.ref ? sel.ref.s : sel.stop, pl = (price, color, title) => plines.push(candle.createPriceLine({ price, color, lineWidth: 1, lineVisible: false, axisLabelVisible: true, title }));
@@ -3713,7 +3853,7 @@ async function load() {
     if (!k || !k.length) throw badSym();
     const hk = await klinesX(S.ex, S.market, S.sym, htfTf(), 1000).catch(() => []);
     if (my !== seq) return;
-    bars = k; htf = hk;
+    bars = k; htf = hk; seedLive(k);
     rebuildStudies(); setPrecision(); applyLook(); setAllData();
     const n = bars.length;
     fitRecent();
@@ -3727,14 +3867,14 @@ async function load() {
     if (my !== seq) return;
     bars = []; setAllData(); renderSignals(); drawMarks(); setLive('off'); legend(-1); header();
     if (e.status === 400) overlay(dispSym(S.market, S.sym) + ' não existe na ' + EXN[S.ex] + (S.market === 'fut' ? ' (perpétuos)' : ' (spot)') + ' nem nas outras exchanges que respondem.', ' Escolha outra moeda ou mude de mercado.');
-    else if (e.noTf) overlay('O timeframe ' + TF[S.tf].label + ' não existe na ' + EXN[S.ex] + '.', ' Escolha outro timeframe.');
+    else if (e.noTf) overlay(TF[S.tf].u === 's' ? 'Os timeframes em segundos só existem no mercado à vista (spot) da Binance.' : 'O timeframe ' + TF[S.tf].label + ' não existe na ' + EXN[S.ex] + '.', ' Escolha outro timeframe.');
     else overlay('Sem ligação à ' + EXN[S.ex] + '.', ' Verifique a internet. Se abriu este ficheiro dentro da app do Claude, abra-o no Chrome: a pré-visualização do Claude bloqueia a internet.');
   }
 }
 // histórico como o do TradingView (5000 velas no plano Basic): vai buscando páginas antigas em segundo plano
 const PAGEOK = ['binance', 'bybit', 'gate', 'mexc', 'kucoin', 'bitget'];
 async function prefetchHist(my) {
-  if (!PAGEOK.includes(S.ex)) return;
+  if (!PAGEOK.includes(S.ex) || tfMs() < M) return;   // em segundos o histórico mais antigo só se pede ao arrastar para a esquerda
   for (let k = 0; k < 12 && my === seq && !noMore && bars.length && bars.length < (S.hist || 1000); k++) {
     if (loadingMore) { await new Promise((r) => setTimeout(r, 400)); continue; }
     const n0 = bars.length; await loadMore();
@@ -3782,9 +3922,30 @@ function setLive(s) {
 function closeWS() { clearTimeout(wsTimer); if (ws) { const w = ws; ws = null; try { w.close(); } catch (e) { /* já fechado */ } } }
 function stopLive() { closeWS(); clearTimeout(pollT); }
 function startLive() { if (S.ex === 'binance') connectWS(); else pollLive(seq); }
+// timeframes que a Binance não tem (ex.: 10m, 15s): o tempo real lê o intervalo de base e agrupa aqui
+const liveBaseTf = () => { const ivs = AD.binance.iv(S.market); return ivs[S.tf] ? S.tf : tfBases(S.tf).find((b) => ivs[b]) || S.tf; };
+let liveAcc = null;
+function seedLive(k) {
+  liveAcc = null;
+  if (!k || !k.raw || !k.length) return;
+  const t0 = k[k.length - 1].t;
+  liveAcc = { t: t0, m: new Map(k.raw.filter((b) => b.t >= t0).map((b) => [b.t, b])) };
+}
+function liveBaseBar(b, closedBase, my, btf) {
+  if (my !== seq || !bars.length) return;
+  const bt = tfStart(b.t, S.tf);
+  if (!liveAcc || liveAcc.t !== bt) { if (liveAcc && bt < liveAcc.t) return; liveAcc = { t: bt, m: new Map() }; }
+  liveAcc.m.set(b.t, b);
+  const a = [...liveAcc.m.values()].sort((x, y) => x.t - y.t);
+  let h = -Infinity, l = Infinity, v = 0, d = 0, hasD = true;
+  for (const x of a) { h = Math.max(h, x.h); l = Math.min(l, x.l); v += x.v; if (x.d !== undefined && isFinite(x.d)) d += x.d; else hasD = false; }
+  const bar = { t: bt, o: a[0].o, h, l, c: a[a.length - 1].c, v }; if (hasD) bar.d = d;
+  liveBar(bar, closedBase && barEnd(b.t, btf) >= barEnd(bt, S.tf), my);
+}
 function connectWS() {
   closeWS();
-  const hosts = WSH[S.market], url = hosts[wsHost % hosts.length] + S.sym.toLowerCase() + '@kline_' + S.tf;
+  const btf = liveBaseTf(), derived = btf !== S.tf;
+  const hosts = WSH[S.market], url = hosts[wsHost % hosts.length] + S.sym.toLowerCase() + '@kline_' + btf;
   let sock;
   try { sock = new WebSocket(url); } catch (e) { setLive('off'); return; }
   ws = sock; setLive('conn');
@@ -3794,7 +3955,7 @@ function connectWS() {
     if (ws !== sock) return;
     lastMsg = Date.now();
     let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-    if (m && m.k) { const k = m.k, v = +k.v; liveBar({ t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v, d: 2 * +k.V - v }, !!k.x, my); }
+    if (m && m.k) { const k = m.k, v = +k.v, b = { t: +k.t, o: +k.o, h: +k.h, l: +k.l, c: +k.c, v, d: 2 * +k.V - v }; if (derived) liveBaseBar(b, !!k.x, my, btf); else liveBar(b, !!k.x, my); }
   };
   sock.onclose = () => {
     if (ws !== sock) return;
@@ -3829,15 +3990,17 @@ async function pollLive(my) {
   if (my === seq) pollT = setTimeout(() => pollLive(my), document.visibilityState !== 'visible' ? 30000 : S.ex === 'dex' ? 15000 : 3000);
 }
 function mergeBars(a, b) { const m = new Map(a.map((x) => [x.t, x])); for (const x of b) m.set(x.t, x); return [...m.values()].sort((x, y) => x.t - y.t); }
+let htfAt0 = 0, fundAt0 = 0;
 async function onClose(my) {
-  // vela fechada: o timeframe superior também pode ter fechado — relê-se antes de recalcular
-  try { const hk = await klinesX(S.ex, S.market, S.sym, htfTf(), 300); if (my === seq) htf = mergeBars(htf, hk); } catch (e) { /* usa o que tem */ }
+  // vela fechada: o timeframe superior também pode ter fechado — relê-se antes de recalcular (em segundos, no máximo 1 vez por minuto)
+  const fast = tfMs() < M, now = Date.now();
+  if (!fast || now - htfAt0 > 60000) { htfAt0 = now; try { const hk = await klinesX(S.ex, S.market, S.sym, htfTf(), 300); if (my === seq) htf = mergeBars(htf, hk); } catch (e) { /* usa o que tem */ } }
   if (my !== seq) return;
   compute(true);
-  if (hasStudy('funding')) { await fundNow(my); if (my === seq) indAll(); }
+  if (hasStudy('funding') && (!fast || now - fundAt0 > 60000)) { fundAt0 = now; await fundNow(my); if (my === seq) indAll(); }
 }
 async function catchUp(my) {
-  try { const k = await klinesX(S.ex, S.market, S.sym, S.tf, 100); if (my !== seq) return; bars = mergeBars(bars, k); setAllData(); compute(true); } catch (e) { /* segue com o que tem */ }
+  try { const k = await klinesX(S.ex, S.market, S.sym, S.tf, 100); if (my !== seq) return; bars = mergeBars(bars, k); seedLive(k); setAllData(); compute(true); } catch (e) { /* segue com o que tem */ }
 }
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
@@ -4205,7 +4368,18 @@ function pick(key) {
 // ═══════════════════════════════════════════════════════════════════════════
 function openDlg(d) { if (!d.open) d.showModal(); }
 function closeDlg(d) { if (d.open) d.close(); }
-for (const d of $$('dialog')) d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+// fechar só com um toque fora da janela (no fundo escurecido). Antes, um toque num espaço vazio dentro dela
+// (ex.: logo abaixo do campo de procura) ou um arrasto que começava dentro e acabava fora também a fechava.
+for (const d of $$('dialog')) {
+  let downOut = false;
+  const outside = (e) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  d.addEventListener('pointerdown', (e) => { downOut = e.target === d && outside(e); });
+  d.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { d.close(); return; }
+    if (e.target === d && downOut && outside(e)) d.close();
+    downOut = false;
+  });
+}
 
 // ---------- menus (por baixo do botão no PC; folha de baixo no telemóvel) ----------
 let menuHandler = null;
@@ -4215,22 +4389,34 @@ function showMenu(anchor, html, onClick) {
   if (!d.open) d.showModal();
   if (!isMobile() && anchor) {
     const r = anchor.getBoundingClientRect();
-    d.style.margin = '0'; d.style.position = 'fixed';
-    d.style.top = Math.round(r.bottom + 4) + 'px';
+    d.style.margin = '0'; d.style.position = 'fixed'; d.style.maxHeight = '';
+    // abre para baixo do botão; se não couber e houver mais espaço por cima (ex.: painel do fundo), abre para cima
+    const h0 = d.offsetHeight, below = innerHeight - r.bottom - 10, above = r.top - 10, up = h0 > below && above > below;
+    d.style.maxHeight = Math.round(Math.max(160, up ? above : below)) + 'px';
+    d.style.top = Math.round(up ? Math.max(6, r.top - 4 - Math.min(h0, above)) : r.bottom + 4) + 'px';
     d.style.left = Math.round(Math.max(6, Math.min(r.left, innerWidth - d.offsetWidth - 6))) + 'px';
   } else d.removeAttribute('style');
 }
 const hideMenu = () => closeDlg($('#menuDlg'));
 $('#menuBody').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b && menuHandler) menuHandler(b, e); });
 
-const tfName = (k) => { const n = parseInt(k, 10), u = k.replace(/[0-9]/g, ''); return n + ' ' + ({ m: n > 1 ? 'minutos' : 'minuto', h: n > 1 ? 'horas' : 'hora', d: n > 1 ? 'dias' : 'dia', w: n > 1 ? 'semanas' : 'semana', M: n > 1 ? 'meses' : 'mês' })[u]; };
+const tfName = (k) => { const n = TF[k] ? TF[k].n : parseInt(k, 10), u = TF[k] ? TF[k].u : k.replace(/[0-9]/g, ''); return n + ' ' + ({ s: n > 1 ? 'segundos' : 'segundo', m: n > 1 ? 'minutos' : 'minuto', h: n > 1 ? 'horas' : 'hora', d: n > 1 ? 'dias' : 'dia', w: n > 1 ? 'semanas' : 'semana', M: n > 1 ? 'meses' : 'mês' })[u]; };
+const tfSort = (a, c) => (TF[a].u === 'M') - (TF[c].u === 'M') || TF[a].ms - TF[c].ms;
 function tfMenuHtml() {
-  let h = '', g = '';
-  for (const k in TF) {
-    if (TF[k].g !== g) { g = TF[k].g; h += (h ? '<hr>' : '') + '<h3>' + g + '</h3>'; }
-    const fav = S.favTf.includes(k);
-    h += '<button class="mi" type="button" data-v="' + k + '" aria-pressed="' + (k === S.tf) + '">' + tfName(k) + '<span class="star" data-star="' + k + '" data-on="' + (fav ? 1 : 0) + '" title="Favorito na barra">' + ic('star') + '</span></button>';
+  let h = '';
+  for (const u of UORD) {
+    const ks = Object.keys(TF).filter((k) => TF[k].u === u).sort(tfSort);
+    if (!ks.length) continue;
+    h += (h ? '<hr>' : '') + '<h3>' + UG[u] + (u === 's' ? ' · só Binance spot' : '') + '</h3>';
+    for (const k of ks) {
+      const fav = S.favTf.includes(k);
+      h += '<button class="mi" type="button" data-v="' + k + '" aria-pressed="' + (k === S.tf) + '">' + tfName(k) + (TF[k].custom ? '<span class="tfdel" data-del="' + k + '" title="Apagar este intervalo">' + ic('close') + '</span>' : '') +
+        '<span class="star" data-star="' + k + '" data-on="' + (fav ? 1 : 0) + '" title="Favorito na barra">' + ic('star') + '</span></button>';
+    }
   }
+  h += '<hr><h3>Intervalo personalizado</h3><div class="tfcust"><input class="num" id="tfN" type="number" min="1" max="999" step="1" inputmode="numeric" value="7" aria-label="Número">' +
+    '<select class="sel" id="tfU" aria-label="Unidade">' + UORD.map((u) => '<option value="' + u + '"' + (u === 'm' ? ' selected' : '') + '>' + UG[u].toLowerCase() + '</option>').join('') + '</select>' +
+    '<button class="btn pri" type="button" data-v="__add">Adicionar</button></div><p class="tfnote" id="tfMsg">Ex.: 7 minutos, 90 minutos, 5 horas, 4 dias. Monta-se a partir de velas mais curtas da exchange.</p>';
   return h;
 }
 function openTfMenu(anchor) {
@@ -4239,8 +4425,21 @@ function openTfMenu(anchor) {
     if (st) {
       const k = st.dataset.star, i = S.favTf.indexOf(k);
       if (i >= 0) S.favTf.splice(i, 1); else S.favTf.push(k);
-      const order = Object.keys(TF); S.favTf.sort((a, c) => order.indexOf(a) - order.indexOf(c));
+      S.favTf.sort(tfSort);
       save(); renderTfFav(); $('#menuBody').innerHTML = tfMenuHtml(); return;
+    }
+    const del = e.target.closest('[data-del]');
+    if (del) {
+      const k = del.dataset.del;
+      S.customTf = S.customTf.filter((x) => x !== k); S.favTf = S.favTf.filter((x) => x !== k);
+      if (S.tf !== k) delete TF[k];
+      save(); renderTfFav(); $('#menuBody').innerHTML = tfMenuHtml(); return;
+    }
+    if (b.dataset.v === '__add') {
+      const n = +$('#tfN').value, u = $('#tfU').value, k = addTf(n, u);
+      if (!k) { $('#tfMsg').textContent = 'Entre 1 e ' + TF_MAX[u] + ' ' + UG[u].toLowerCase() + '.'; $('#tfMsg').classList.add('bad'); return; }
+      if (TF[k].custom && !S.customTf.includes(k)) S.customTf.push(k);
+      save(); hideMenu(); setTf(k); return;
     }
     hideMenu(); setTf(b.dataset.v);
   });
@@ -4412,7 +4611,8 @@ function renderSettings() {
     tg('ob.regime', S.ob.regime, 'Fundo do regime') + tg('ob.arrows', S.ob.arrows, 'SUPER BUY / SELL (seta e etiqueta 💥 / 🚀)') +
     tg('ob.minor', S.ob.minor, 'Reversão ▲▼ e continuação ▴▾', 'Os outros sinais do indicador, com o mesmo corte de qualidade') +
     tg('ob.marks', S.ob.marks, 'Losangos OB+FVG, compressão e divergências', 'Rodapé: cinza = compressão, ciano/laranja = divergência RSI') +
-    tg('ob.labels', S.ob.labels, 'Etiquetas E / SL / TP nos sinais', 'Aparecem com o gráfico aproximado') + tg('ob.lines', S.ob.lines, 'Linhas do último sinal (entrada, SL, TP)') +
+    tg('ob.labels', S.ob.labels, 'Etiquetas E / SL / TP nos sinais', 'Aparecem com o gráfico aproximado') + tg('ob.lines', S.ob.lines, 'Linhas do último sinal (entrada, SL, TP)', 'Traços no gráfico, 40 velas a partir do sinal') +
+    tg('ob.axis', S.ob.axis !== false, 'Etiquetas Entrada / SL / TP na escala de preços', 'As caixas coloridas à direita, junto aos preços') +
     tg('ob.' + pkOf('panel'), S.ob[pkOf('panel')], 'Painel do indicador (tabela no canto)', 'Regime, acerto por tipo, stop, calor, último sinal, carteira simulada' + (isMobile() ? ' · escolha só deste telemóvel' : '')) + tg('ob.' + pkOf('key'), S.ob[pkOf('key')], 'Legenda das formas (canto inferior esquerdo)') +
     '<div class="setrow"><span>Qualidade mínima dos sinais</span><select class="sel" data-set="minQ">' + q + '</select></div>' + tg('veto', S.veto, 'Veto 6+') +
     '<div class="sect">Alertas</div>' + tg('alerts', S.alerts, 'Avisar quando aparecer um SUPER BUY/SELL', 'Som, vibração e notificação, com a app aberta') +
@@ -4461,6 +4661,33 @@ function syncSide() {
   sp.classList.toggle('one', a !== b); sp.classList.toggle('none', !a && !b);
   $('#stList').setAttribute('aria-pressed', String(a)); $('#stSig').setAttribute('aria-pressed', String(b));
 }
+// ---------- tamanho do painel lateral no PC: lista em cima (2/3), sinais em baixo; divisória e largura arrastáveis ----------
+const LAY0 = { wl: 0.68, w: 340 };
+function applyLay() {
+  const L = Object.assign({}, LAY0, S.lay || {}), sp = $('#sidePanel'), wl = Math.min(0.9, Math.max(0.25, L.wl));
+  sp.style.setProperty('--wlFr', (wl / (1 - wl)).toFixed(4) + 'fr');
+  if (S.lay && S.lay.w) sp.style.setProperty('--sideW', Math.round(L.w) + 'px'); else sp.style.removeProperty('--sideW');
+}
+function dragLay(el, kind) {
+  let last = 0;
+  const reset = () => { S.lay = Object.assign({}, S.lay || {}); if (kind === 'wl') S.lay.wl = LAY0.wl; else delete S.lay.w; applyLay(); save(); };
+  el.addEventListener('pointerdown', (e) => {
+    if (isMobile()) return;
+    e.preventDefault();
+    if (e.detail >= 2 || e.timeStamp - last < 380) { last = 0; reset(); return; }   // duplo clique repõe o tamanho de origem
+    last = e.timeStamp; el.setPointerCapture(e.pointerId); el.classList.add('drag'); document.body.classList.add('resizing', kind === 'wl' ? 'row' : 'col');
+    const sp = $('#sidePanel'), r = sp.getBoundingClientRect();
+    const mv = (ev) => {
+      S.lay = Object.assign({}, LAY0, S.lay || {});
+      if (kind === 'wl') S.lay.wl = Math.min(0.9, Math.max(0.25, (ev.clientY - r.top - 3) / Math.max(1, r.height - 6)));
+      else S.lay.w = Math.min(Math.max(240, Math.round(window.innerWidth * 0.45)), Math.max(240, r.right - ev.clientX));
+      applyLay();
+    };
+    const up = () => { el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.classList.remove('drag'); document.body.classList.remove('resizing', 'row', 'col'); save(); };
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+dragLay($('#sideSplit'), 'wl'); dragLay($('#sideResize'), 'w'); applyLay();
 function syncControls() {
   renderTfFav();
   for (const b of $$('#mkts button')) b.setAttribute('aria-pressed', String(b.dataset.v === S.market));
